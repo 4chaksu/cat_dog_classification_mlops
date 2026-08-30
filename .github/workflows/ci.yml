@@ -33,6 +33,18 @@ jobs:
           pip install -r requirements-docker.txt
           pip install pytest
 
+      - name: Download model artifact
+        run: |
+          mkdir -p artifacts
+          curl -L \
+            "https://github.com/4chaksu/cat_dog_classification_mlops/releases/download/v1.0.0/best_model.pt" \
+            -o artifacts/best_model.pt    
+
+      - name: Install PyTorch CPU
+        run: |
+          pip install torch==2.13.0+cpu torchvision==0.28.0+cpu \
+            --index-url https://download.pytorch.org/whl/cpu
+
       - name: Run tests
         run: |
           python -m pytest -v
