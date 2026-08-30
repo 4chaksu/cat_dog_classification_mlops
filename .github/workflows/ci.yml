@@ -1,4 +1,4 @@
-name: CI - Test and Build
+name: CI - Test, Build and Deploy
 
 on:
   push:
@@ -13,31 +13,27 @@ permissions:
   packages: write
 
 jobs:
+
+  # ==================================================
+  # CI: TEST + BUILD + PUSH
+  # ==================================================
+
   test-and-build:
 
     runs-on: ubuntu-latest
 
     steps:
 
-      # --------------------------------------------------
-      # Checkout repository
-      # --------------------------------------------------
       - name: Checkout repository
         uses: actions/checkout@v4
 
 
-      # --------------------------------------------------
-      # Setup Python
-      # --------------------------------------------------
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
 
-      # --------------------------------------------------
-      # Install application dependencies
-      # --------------------------------------------------
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -45,18 +41,12 @@ jobs:
           pip install pytest
 
 
-      # --------------------------------------------------
-      # Install PyTorch CPU
-      # --------------------------------------------------
       - name: Install PyTorch CPU
         run: |
           pip install torch==2.13.0+cpu torchvision==0.28.0+cpu \
             --index-url https://download.pytorch.org/whl/cpu
 
 
-      # --------------------------------------------------
-      # Download model artifact
-      # --------------------------------------------------
       - name: Download model artifact
         run: |
           mkdir -p artifacts
@@ -72,17 +62,11 @@ jobs:
           ls -lh artifacts/best_model.pt
 
 
-      # --------------------------------------------------
-      # Run tests
-      # --------------------------------------------------
       - name: Run tests
         run: |
           python -m pytest -v
 
 
-      # --------------------------------------------------
-      # Login to GitHub Container Registry
-      # --------------------------------------------------
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -91,19 +75,74 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
 
-      # --------------------------------------------------
-      # Setup Docker Buildx
-      # --------------------------------------------------
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
 
-      # --------------------------------------------------
-      # Build and push Docker image
-      # --------------------------------------------------
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: ghcr.io/${{ github.repository }}:latest
+
+
+  # ==================================================
+  # CD: DEPLOY TO SELF-HOSTED WINDOWS MACHINE
+  # ==================================================
+
+  deploy:
+
+    needs: test-and-build
+
+    runs-on:
+      - self-hosted
+      - Windows
+      - X64
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      - name: Login to GitHub Container Registry
+        shell: powershell
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+
+      - name: Pull latest Docker image
+        shell: powershell
+        run: |
+          docker pull ghcr.io/${{ github.repository }}:latest
+
+
+      - name: Deploy with Docker Compose
+        shell: powershell
+        run: |
+          docker compose down
+          docker compose up -d
+
+
+      - name: Wait for application
+        shell: powershell
+        run: |
+          Start-Sleep -Seconds 10
+
+
+      - name: Health check
+        shell: powershell
+        run: |
+          $response = Invoke-WebRequest `
+            -Uri "http://localhost:8000/health" `
+            -UseBasicParsing
+
+          Write-Host "HTTP Status:" $response.StatusCode
+          Write-Host "Response:" $response.Content
+
+          if ($response.StatusCode -ne 200) {
+              exit 1
+          }
+
+          Write-Host "Deployment health check passed!"
