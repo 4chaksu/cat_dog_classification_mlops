@@ -109,7 +109,7 @@ jobs:
       - name: Login to GitHub Container Registry
         shell: powershell
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "4chaksu" --password-stdin
 
 
       - name: Pull latest Docker image
