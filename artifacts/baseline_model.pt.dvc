@@ -1,0 +1,5 @@
+outs:
+- md5: f25ea108d92113729e736eacd0d5311f
+  size: 378039
+  hash: md5
+  path: baseline_model.pt

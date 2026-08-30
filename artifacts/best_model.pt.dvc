@@ -1,0 +1,5 @@
+outs:
+- md5: d988236f6f08925a007e12a9f1e55694
+  size: 980213
+  hash: md5
+  path: best_model.pt

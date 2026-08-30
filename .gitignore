@@ -19,7 +19,8 @@ mlflow.db-wal
 *.pth
 *.h5
 
-artifacts/
+artifacts/*
+!artifacts/*.dvc
 
 .env
 
