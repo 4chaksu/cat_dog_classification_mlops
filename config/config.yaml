@@ -1,0 +1,19 @@
+seed: 42
+
+data:
+  image_size: 224
+  batch_size: 32
+  num_workers: 0
+
+training:
+  epochs: 5
+  learning_rate: 0.001
+  weight_decay: 0.0001
+
+model:
+  num_classes: 2
+  dropout: 0.3
+
+paths:
+  data_dir: data/processed/cats_dogs_5000_split
+  artifact_dir: artifacts
