@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import mlflow
 import torch
 from sklearn.metrics import (
     accuracy_score,
@@ -14,6 +15,7 @@ from src.models.cnn import CatDogCNN
 
 
 def main():
+
     # -----------------------------
     # Configuration
     # -----------------------------
@@ -21,97 +23,166 @@ def main():
 
     model_path = Path("artifacts/best_model.pt")
 
-    # -----------------------------
-    # Load test data
-    # -----------------------------
-    _, _, test_loader = get_dataloaders()
-
-    print("Test images:", len(test_loader.dataset))
+    tracking_uri = "sqlite:///mlflow.db"
+    experiment_name = "cat_dog_classification"
 
     # -----------------------------
-    # Load model
+    # MLflow setup
     # -----------------------------
-    model = CatDogCNN(num_classes=2)
-
-    checkpoint = torch.load(
-        model_path,
-        map_location=device,
-    )
-
-    model.load_state_dict(checkpoint["model_state_dict"])
-
-    model.to(device)
-    model.eval()
+    mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_experiment(experiment_name)
 
     # -----------------------------
-    # Predictions
+    # Start evaluation run
     # -----------------------------
-    all_predictions = []
-    all_labels = []
+    with mlflow.start_run(run_name="cnn_evaluation"):
 
-    with torch.no_grad():
+        # -----------------------------
+        # Load test data
+        # -----------------------------
+        _, _, test_loader = get_dataloaders()
 
-        for images, labels in test_loader:
+        print("Test images:", len(test_loader.dataset))
 
-            images = images.to(device)
-            labels = labels.to(device)
+        # -----------------------------
+        # Load model
+        # -----------------------------
+        model = CatDogCNN(num_classes=2)
 
-            outputs = model(images)
+        checkpoint = torch.load(
+            model_path,
+            map_location=device,
+        )
 
-            predictions = torch.argmax(outputs, dim=1)
+        model.load_state_dict(
+            checkpoint["model_state_dict"]
+        )
 
-            all_predictions.extend(
-                predictions.cpu().numpy()
-            )
+        model.to(device)
+        model.eval()
 
-            all_labels.extend(
-                labels.cpu().numpy()
-            )
+        # -----------------------------
+        # Predictions
+        # -----------------------------
+        all_predictions = []
+        all_labels = []
 
-    # -----------------------------
-    # Metrics
-    # -----------------------------
-    accuracy = accuracy_score(
-        all_labels,
-        all_predictions,
-    )
+        with torch.no_grad():
 
-    precision = precision_score(
-        all_labels,
-        all_predictions,
-        zero_division=0,
-    )
+            for images, labels in test_loader:
 
-    recall = recall_score(
-        all_labels,
-        all_predictions,
-        zero_division=0,
-    )
+                images = images.to(device)
+                labels = labels.to(device)
 
-    f1 = f1_score(
-        all_labels,
-        all_predictions,
-        zero_division=0,
-    )
+                outputs = model(images)
 
-    cm = confusion_matrix(
-        all_labels,
-        all_predictions,
-    )
+                predictions = torch.argmax(
+                    outputs,
+                    dim=1,
+                )
 
-    # -----------------------------
-    # Results
-    # -----------------------------
-    print("\nTest Results")
-    print("-" * 30)
+                all_predictions.extend(
+                    predictions.cpu().numpy()
+                )
 
-    print(f"Accuracy : {accuracy:.4f}")
-    print(f"Precision: {precision:.4f}")
-    print(f"Recall   : {recall:.4f}")
-    print(f"F1 Score : {f1:.4f}")
+                all_labels.extend(
+                    labels.cpu().numpy()
+                )
 
-    print("\nConfusion Matrix")
-    print(cm)
+        # -----------------------------
+        # Metrics
+        # -----------------------------
+        accuracy = accuracy_score(
+            all_labels,
+            all_predictions,
+        )
+
+        precision = precision_score(
+            all_labels,
+            all_predictions,
+            zero_division=0,
+        )
+
+        recall = recall_score(
+            all_labels,
+            all_predictions,
+            zero_division=0,
+        )
+
+        f1 = f1_score(
+            all_labels,
+            all_predictions,
+            zero_division=0,
+        )
+
+        cm = confusion_matrix(
+            all_labels,
+            all_predictions,
+        )
+
+        # -----------------------------
+        # Log parameters
+        # -----------------------------
+        mlflow.log_params(
+            {
+                "model": "CatDogCNN",
+                "dataset": "cats_dogs_5000",
+                "test_images": len(test_loader.dataset),
+                "image_size": 224,
+                "checkpoint": str(model_path),
+            }
+        )
+
+        # -----------------------------
+        # Log test metrics
+        # -----------------------------
+        mlflow.log_metrics(
+            {
+                "test_accuracy": accuracy,
+                "test_precision": precision,
+                "test_recall": recall,
+                "test_f1": f1,
+            }
+        )
+
+        # -----------------------------
+        # Log confusion matrix
+        # -----------------------------
+        confusion_matrix_text = (
+            "Confusion Matrix\n"
+            "================\n"
+            f"{cm}\n\n"
+            "Class order: [Cat, Dog]\n"
+        )
+
+        mlflow.log_text(
+            confusion_matrix_text,
+            "evaluation/confusion_matrix.txt",
+        )
+
+        # -----------------------------
+        # Log model checkpoint
+        # -----------------------------
+        mlflow.log_artifact(
+            str(model_path),
+            artifact_path="evaluation_model",
+        )
+
+        # -----------------------------
+        # Results
+        # -----------------------------
+        print("\nTest Results")
+        print("-" * 30)
+
+        print(f"Accuracy : {accuracy:.4f}")
+        print(f"Precision: {precision:.4f}")
+        print(f"Recall   : {recall:.4f}")
+        print(f"F1 Score : {f1:.4f}")
+
+        print("\nConfusion Matrix")
+        print(cm)
+
+        print("\nMLflow evaluation run completed.")
 
 
 if __name__ == "__main__":

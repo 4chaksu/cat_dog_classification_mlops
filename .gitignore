@@ -11,6 +11,10 @@ data/processed/
 
 mlruns/
 
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+
 *.pt
 *.pth
 *.h5
