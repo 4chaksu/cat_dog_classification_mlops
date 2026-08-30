@@ -3,30 +3,39 @@ import torch.nn as nn
 
 
 class CatDogCNN(nn.Module):
-    def __init__(self, num_classes=2):
+    def __init__(self, num_classes=2, dropout=0.3):
         super().__init__()
 
         self.features = nn.Sequential(
             # Block 1
             nn.Conv2d(3, 32, kernel_size=3, padding=1),
+            nn.BatchNorm2d(32),
             nn.ReLU(),
             nn.MaxPool2d(kernel_size=2),
 
             # Block 2
             nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.BatchNorm2d(64),
             nn.ReLU(),
             nn.MaxPool2d(kernel_size=2),
 
             # Block 3
             nn.Conv2d(64, 128, kernel_size=3, padding=1),
+            nn.BatchNorm2d(128),
             nn.ReLU(),
+
+            # Additional feature extraction
+            nn.Conv2d(128, 128, kernel_size=3, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(),
+
             nn.MaxPool2d(kernel_size=2),
         )
 
         self.classifier = nn.Sequential(
             nn.AdaptiveAvgPool2d((1, 1)),
             nn.Flatten(),
-            nn.Dropout(p=0.3),
+            nn.Dropout(p=dropout),
             nn.Linear(128, num_classes),
         )
 
@@ -39,7 +48,6 @@ class CatDogCNN(nn.Module):
 if __name__ == "__main__":
     model = CatDogCNN()
 
-    # Test with one batch-shaped input
     x = torch.randn(32, 3, 224, 224)
 
     output = model(x)
