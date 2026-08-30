@@ -1,0 +1,11 @@
+services:
+
+  cat-dog-api:
+    image: ghcr.io/4chaksu/cat_dog_classification_mlops:latest
+
+    container_name: cat-dog-api
+
+    ports:
+      - "8000:8000"
+
+    restart: unless-stopped
