@@ -1,0 +1,12 @@
+.venv/
+.git/
+.github/
+data/
+mlruns/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.ipynb
+.ipynb_checkpoints/
+.dvc/
+.dvcignore
