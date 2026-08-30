@@ -1,0 +1,77 @@
+Experiment: Experiment 2 - Improved CNN
+
+Architecture:
+- Conv2d(3, 32)
+- BatchNorm2d(32)
+- ReLU
+- MaxPool2d
+- Conv2d(32, 64)
+- BatchNorm2d(64)
+- ReLU
+- MaxPool2d
+- Conv2d(64, 128)
+- BatchNorm2d(128)
+- ReLU
+- Conv2d(128, 128)
+- BatchNorm2d(128)
+- ReLU
+- MaxPool2d
+- AdaptiveAvgPool2d
+- Dropout(0.3)
+- Linear(128, 2)
+
+Dataset:
+- Total images: 5000
+- Train: 4000
+- Validation: 500
+- Test: 500
+
+Image size: 224x224
+Batch size: 32
+Epochs: 5
+Learning rate: 0.001
+Weight decay: 0.0001
+
+Training Results:
+
+Epoch 1:
+Train Loss: 0.6632
+Train Accuracy: 0.5955
+Val Loss: 0.6583
+Val Accuracy: 0.5980
+
+Epoch 2:
+Train Loss: 0.6310
+Train Accuracy: 0.6302
+Val Loss: 0.8186
+Val Accuracy: 0.5680
+
+Epoch 3:
+Train Loss: 0.6240
+Train Accuracy: 0.6452
+Val Loss: 0.6245
+Val Accuracy: 0.6380
+
+Epoch 4:
+Train Loss: 0.6239
+Train Accuracy: 0.6415
+Val Loss: 0.6225
+Val Accuracy: 0.6400
+
+Epoch 5:
+Train Loss: 0.6068
+Train Accuracy: 0.6633
+Val Loss: 0.6219
+Val Accuracy: 0.6780
+
+Best Validation Accuracy: 0.6780
+
+Test Results:
+Accuracy: 0.6580
+Precision: 0.6330
+Recall: 0.7520
+F1 Score: 0.6874
+
+Confusion Matrix:
+[[141, 109],
+ [62, 188]]
