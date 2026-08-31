@@ -87,7 +87,7 @@ jobs:
           tags: ghcr.io/${{ github.repository }}:latest
 
 
-    # ==================================================
+  # ==================================================
   # CD: DEPLOY TO SELF-HOSTED WINDOWS MACHINE
   # ==================================================
 
@@ -105,25 +105,46 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+
+      # ------------------------------------------------
+      # Pull latest image from GHCR
+      # ------------------------------------------------
+
       - name: Pull latest Docker image
         shell: powershell
         run: |
           docker pull ghcr.io/${{ github.repository }}:latest
+
+
+      # ------------------------------------------------
+      # Stop existing deployment
+      # ------------------------------------------------
 
       - name: Stop existing deployment
         shell: powershell
         run: |
           docker compose down
 
+
+      # ------------------------------------------------
+      # Deploy application
+      # ------------------------------------------------
+
       - name: Deploy with Docker Compose
         shell: powershell
         run: |
           docker compose up -d
 
+
+      # ------------------------------------------------
+      # Wait + Health Check
+      # ------------------------------------------------
+
       - name: Wait for application health
         shell: powershell
         run: |
           $maxAttempts = 30
+          $healthy = $false
 
           for ($i = 1; $i -le $maxAttempts; $i++) {
 
@@ -139,29 +160,152 @@ jobs:
                   Write-Host "Response:" $response.Content
 
                   if ($response.StatusCode -eq 200) {
-                      Write-Host "Deployment health check passed!"
-                      exit 0
+                      $healthy = $true
+                      break
                   }
 
               }
               catch {
 
                   Write-Host "Attempt $i/$maxAttempts - application not ready yet."
-
               }
 
               Start-Sleep -Seconds 2
           }
 
-          Write-Host "Deployment health check failed."
+          if (-not $healthy) {
 
-          Write-Host "Docker containers:"
-          docker ps
+              Write-Host "Deployment health check failed."
 
-          Write-Host "Docker Compose status:"
-          docker compose ps
+              Write-Host "Docker containers:"
+              docker ps
 
-          Write-Host "Application logs:"
-          docker compose logs --tail=100 cat-dog-api
+              Write-Host "Docker Compose status:"
+              docker compose ps
 
-          exit 1
+              Write-Host "Application logs:"
+              docker compose logs --tail=100 cat-dog-api
+
+              exit 1
+          }
+
+          Write-Host "Deployment health check passed!"
+
+
+      # ------------------------------------------------
+      # Prediction Smoke Test
+      # ------------------------------------------------
+
+      - name: Prediction smoke test
+        shell: powershell
+        run: |
+
+          Write-Host "=========================================="
+          Write-Host "Starting prediction smoke test"
+          Write-Host "=========================================="
+
+          # Create a temporary 224x224 RGB PPM image.
+          # This avoids depending on a repository image file.
+
+          $imagePath = "$env:TEMP\cat_dog_smoke_test.ppm"
+
+          $width = 224
+          $height = 224
+
+          $header = "P6`n$width $height`n255`n"
+
+          $bytes = [System.Collections.Generic.List[byte]]::new()
+
+          $headerBytes = [System.Text.Encoding]::ASCII.GetBytes($header)
+
+          $bytes.AddRange($headerBytes)
+
+          # Create a gray RGB image
+          for ($i = 0; $i -lt ($width * $height); $i++) {
+              $bytes.Add([byte]128)
+              $bytes.Add([byte]128)
+              $bytes.Add([byte]128)
+          }
+
+          [System.IO.File]::WriteAllBytes(
+              $imagePath,
+              $bytes.ToArray()
+          )
+
+          Write-Host "Smoke test image created:"
+          Write-Host $imagePath
+
+
+          # Call prediction endpoint
+
+          Write-Host "Calling /predict endpoint..."
+
+          $predictionResponse = curl.exe `
+            -s `
+            -X POST `
+            "http://localhost:8000/predict" `
+            -F "file=@$imagePath"
+
+
+          Write-Host "Prediction response:"
+          Write-Host $predictionResponse
+
+
+          # Validate response is not empty
+
+          if ([string]::IsNullOrWhiteSpace($predictionResponse)) {
+
+              Write-Host "Prediction failed: empty response."
+
+              docker compose logs --tail=100 cat-dog-api
+
+              exit 1
+          }
+
+
+          # Parse JSON response
+
+          try {
+
+              $result = $predictionResponse | ConvertFrom-Json
+
+          }
+          catch {
+
+              Write-Host "Prediction failed: invalid JSON response."
+
+              exit 1
+          }
+
+
+          # Validate label
+
+          if ($null -eq $result.label) {
+
+              Write-Host "Prediction failed: label is missing."
+
+              exit 1
+          }
+
+
+          # Validate probabilities
+
+          if ($null -eq $result.probabilities) {
+
+              Write-Host "Prediction failed: probabilities are missing."
+
+              exit 1
+          }
+
+
+          Write-Host "Predicted label: $($result.label)"
+          Write-Host "Probabilities: $($predictionResponse)"
+
+          Write-Host "=========================================="
+          Write-Host "Prediction smoke test passed!"
+          Write-Host "=========================================="
+
+
+          # Cleanup temporary image
+
+          Remove-Item $imagePath -Force -ErrorAction SilentlyContinue
