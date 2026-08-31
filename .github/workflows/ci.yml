@@ -87,7 +87,7 @@ jobs:
           tags: ghcr.io/${{ github.repository }}:latest
 
 
-  # ==================================================
+    # ==================================================
   # CD: DEPLOY TO SELF-HOSTED WINDOWS MACHINE
   # ==================================================
 
@@ -105,38 +105,63 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-
       - name: Pull latest Docker image
         shell: powershell
         run: |
           docker pull ghcr.io/${{ github.repository }}:latest
 
+      - name: Stop existing deployment
+        shell: powershell
+        run: |
+          docker compose down
 
       - name: Deploy with Docker Compose
         shell: powershell
         run: |
-          docker compose down
           docker compose up -d
 
-
-      - name: Wait for application
+      - name: Wait for application health
         shell: powershell
         run: |
-          Start-Sleep -Seconds 10
+          $maxAttempts = 30
 
+          for ($i = 1; $i -le $maxAttempts; $i++) {
 
-      - name: Health check
-        shell: powershell
-        run: |
-          $response = Invoke-WebRequest `
-            -Uri "http://localhost:8000/health" `
-            -UseBasicParsing
+              try {
 
-          Write-Host "HTTP Status:" $response.StatusCode
-          Write-Host "Response:" $response.Content
+                  $response = Invoke-WebRequest `
+                    -Uri "http://localhost:8000/health" `
+                    -UseBasicParsing `
+                    -TimeoutSec 5
 
-          if ($response.StatusCode -ne 200) {
-              exit 1
+                  Write-Host "Attempt $i/$maxAttempts"
+                  Write-Host "HTTP Status:" $response.StatusCode
+                  Write-Host "Response:" $response.Content
+
+                  if ($response.StatusCode -eq 200) {
+                      Write-Host "Deployment health check passed!"
+                      exit 0
+                  }
+
+              }
+              catch {
+
+                  Write-Host "Attempt $i/$maxAttempts - application not ready yet."
+
+              }
+
+              Start-Sleep -Seconds 2
           }
 
-          Write-Host "Deployment health check passed!"
+          Write-Host "Deployment health check failed."
+
+          Write-Host "Docker containers:"
+          docker ps
+
+          Write-Host "Docker Compose status:"
+          docker compose ps
+
+          Write-Host "Application logs:"
+          docker compose logs --tail=100 cat-dog-api
+
+          exit 1
