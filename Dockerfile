@@ -4,12 +4,14 @@ WORKDIR /app
 
 COPY requirements-docker.txt .
 
-RUN pip install --no-cache-dir -r requirements-docker.txt
+RUN pip install --no-cache-dir --upgrade pip
 
 RUN pip install --no-cache-dir \
-    torch==2.13.0+cpu \
-    torchvision==0.28.0+cpu \
+    torch==2.7.1+cpu \
+    torchvision==0.22.1+cpu \
     --index-url https://download.pytorch.org/whl/cpu
+
+RUN pip install --no-cache-dir -r requirements-docker.txt
 
 COPY src ./src
 COPY artifacts ./artifacts

@@ -1,0 +1,226 @@
+{
+  "api_url": "http://localhost:8000/predict",
+  "total_requests": 20,
+  "successful_predictions": 20,
+  "failed_predictions": 0,
+  "accuracy": 0.55,
+  "precision": 0.5454545454545454,
+  "recall": 0.6,
+  "f1_score": 0.5714285714285714,
+  "confusion_matrix": [
+    [
+      5,
+      5
+    ],
+    [
+      4,
+      6
+    ]
+  ],
+  "class_order": [
+    "Cat",
+    "Dog"
+  ],
+  "requests": [
+    {
+      "image": "data\\raw\\PetImages\\Dog\\9671.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.037,
+        "Dog": 0.963
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\7456.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.7059,
+        "Dog": 0.2941
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\8728.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.3952,
+        "Dog": 0.6048
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\9609.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.7677,
+        "Dog": 0.2323
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\4970.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.4023,
+        "Dog": 0.5977
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\11639.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.303,
+        "Dog": 0.697
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\6791.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.2772,
+        "Dog": 0.7228
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\2359.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.3386,
+        "Dog": 0.6614
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\11379.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.4699,
+        "Dog": 0.5301
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\10365.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.5001,
+        "Dog": 0.4999
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\10436.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.0704,
+        "Dog": 0.9296
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\2803.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.6018,
+        "Dog": 0.3982
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\11508.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.7722,
+        "Dog": 0.2278
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\1973.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.5308,
+        "Dog": 0.4692
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\9684.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.517,
+        "Dog": 0.483
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\11279.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.5373,
+        "Dog": 0.4627
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\2039.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.4207,
+        "Dog": 0.5793
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\8178.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.1056,
+        "Dog": 0.8944
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Dog\\10465.jpg",
+      "true_label": "Dog",
+      "predicted_label": "Cat",
+      "probabilities": {
+        "Cat": 0.6774,
+        "Dog": 0.3226
+      },
+      "status": "success"
+    },
+    {
+      "image": "data\\raw\\PetImages\\Cat\\12054.jpg",
+      "true_label": "Cat",
+      "predicted_label": "Dog",
+      "probabilities": {
+        "Cat": 0.4407,
+        "Dog": 0.5593
+      },
+      "status": "success"
+    }
+  ]
+}
